@@ -1,6 +1,8 @@
 from typing import Annotated
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
 
+from taskflow.core.enums import UserRole
+
 class UserCreate(BaseModel):
     name: Annotated[str, Field(min_length=2, max_length=100)]
     email: Annotated[EmailStr, Field()]
@@ -14,5 +16,6 @@ class UserResponse(BaseModel):
     name: Annotated[str, Field(min_length=2, max_length=100)]
     email: Annotated[EmailStr, Field()]
     is_active: Annotated[bool, Field()]
+    role: Annotated[UserRole, Field()]
 
     model_config = ConfigDict(from_attributes=True)

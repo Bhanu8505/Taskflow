@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 
 from taskflow.database.base import Base
-from taskflow.models import User
+from taskflow.models import user
 from taskflow.core.config import settings
 
 # this is the Alembic Config object, which provides
