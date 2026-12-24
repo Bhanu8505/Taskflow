@@ -18,4 +18,4 @@ class User(Base):
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable= False)
     
-    role: Mapped[UserRole] = mapped_column(SQLAlchemyEnum(UserRole, name="user_role"),default=UserRole.USER, nullable=False)
+    role: Mapped[UserRole] = mapped_column(SQLAlchemyEnum(UserRole, name="user_role",values_callable=lambda enum_cls: [e.value for e in enum_cls]),default=UserRole.USER, nullable=False)

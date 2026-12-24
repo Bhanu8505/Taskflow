@@ -5,12 +5,14 @@ from sqlalchemy import select
 from taskflow.schemas.user import UserCreate, UserResponse, UserUpdate
 from taskflow.models.user import User
 from taskflow.database.database import get_db
-
 from taskflow.core.security import hash_password
+from taskflow.core.dependencies import get_current_user
+from taskflow.utils.response import success_response
+from taskflow.schemas.response import APIResponse
 
 router = APIRouter(prefix="/users",tags=["users"])
 
-@router.post("/create_user", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/create_user", response_model=APIResponse[UserResponse], status_code=status.HTTP_201_CREATED)
 async def create_user(
         user_data: UserCreate,
         db: AsyncSession = Depends(get_db)
@@ -34,9 +36,13 @@ async def create_user(
     await db.commit()
     await db.refresh(new_user)
 
-    return new_user
+    return success_response(UserResponse.model_validate(new_user))
 
-@router.get("/{user_id}", response_model=UserResponse, status_code=status.HTTP_200_OK)
+@router.get("/me", response_model= APIResponse[UserResponse])
+async def get_my_profile(current_user: User = Depends(get_current_user)):
+    return success_response(UserResponse.model_validate(current_user))
+
+@router.get("/{user_id}", response_model=APIResponse[UserResponse], status_code=status.HTTP_200_OK)
 async def get_user(user_id: int, db: AsyncSession = Depends(get_db)):
 
     result = await db.execute(select(User).where(User.id == user_id))
@@ -49,9 +55,9 @@ async def get_user(user_id: int, db: AsyncSession = Depends(get_db)):
             detail="User not found"
         )
 
-    return existing_user
+    return success_response(UserResponse.model_validate(existing_user))
 
-@router.put("/{user_id}/update_user", response_model=UserResponse, status_code=status.HTTP_200_OK)
+@router.put("/{user_id}/update_user", response_model=APIResponse[UserResponse], status_code=status.HTTP_200_OK)
 async def update_user(user_id: int, user_data: UserUpdate, db: AsyncSession = Depends(get_db)):
 
     result = await db.execute(select(User).where(User.id == user_id))
@@ -72,7 +78,7 @@ async def update_user(user_id: int, user_data: UserUpdate, db: AsyncSession = De
     await db.commit()
     await db.refresh(existing_user)
 
-    return existing_user
+    return success_response(UserResponse.model_validate(existing_user))
 
 @router.delete("/{user_id}/delete_user", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: int, db: AsyncSession = Depends(get_db)):
@@ -90,4 +96,3 @@ async def delete_user(user_id: int, db: AsyncSession = Depends(get_db)):
     await db.commit()
 
     return None
-
